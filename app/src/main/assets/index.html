@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{color-scheme:dark;background:#110920}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<title>AAKUji</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one phone-width column, sticky top bar, stories rail, feed; bottom tab bar with a raised gold Create button. Dark violet and gold, taken from the AAKUji mark. */
+:root{
+  --bg:#110920; --surface:#1b1131; --raised:#271a45; --line:#37285f;
+  --fg:#f5effd; --mute:#a99cc7; --gold:#f5c04a; --gold-hi:#ffe08f; --ink:#1b1030; --pink:#ff4f9a; --good:#5fe0a0;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.shell{max-width:520px;margin:0 auto}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px}
+.logo{font:800 28px/1 var(--display);letter-spacing:-.02em}
+.logo b{font-weight:800;color:var(--gold);font-style:italic}
+.coins{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold-hi),var(--gold) 60%,#b4801a)}
+h2{font:800 22px/1.15 var(--display);margin:6px 0 12px;text-wrap:balance}
+.mute{color:var(--mute)}
+.av{width:var(--s,40px);height:var(--s,40px);border-radius:50%;display:grid;place-items:center;font:800 calc(var(--s,40px)*.42) var(--display);color:#fff;flex:none;background:linear-gradient(140deg,var(--a),var(--b))}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{display:grid;justify-items:center;gap:5px;width:62px;flex:none;font-size:12px}
+.ring{padding:3px;border-radius:50%;background:conic-gradient(var(--gold),var(--pink),var(--gold))}
+.ring.seen{background:var(--line)}
+.ring .av{border:3px solid var(--bg)}
+.story span{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post{background:var(--surface);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+.ph{display:flex;align-items:center;gap:10px;min-width:0}
+.ph .who{min-width:0;flex:1}
+.ph .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .who small{color:var(--mute)}
+.follow{border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.follow.on{border-color:var(--line);color:var(--mute)}
+.body{white-space:pre-wrap;overflow-wrap:anywhere}
+.card{border-radius:12px;padding:28px 20px;min-height:150px;display:grid;place-items:center;text-align:center;font:800 22px/1.25 var(--display);color:#fff;overflow-wrap:anywhere;text-wrap:balance}
+.acts{display:flex;gap:4px;margin:0 -8px -4px}
+.acts button{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.acts button:hover{background:var(--raised)}
+.acts .on{color:var(--pink)}
+.acts .sp{margin-left:auto;color:var(--gold)}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.on svg.i.heart{fill:var(--pink)}
+.cm{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.cm p{margin:0;font-size:14px;overflow-wrap:anywhere}.cm p b{margin-right:6px}
+.row{display:flex;gap:8px}
+input,textarea{width:100%;min-width:0;background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+textarea{resize:vertical;min-height:130px}
+.btn{background:var(--gold);color:var(--ink);font-weight:800;border-radius:12px;padding:10px 16px}
+.btn.ghost{background:var(--raised);color:var(--fg);font-weight:700}
+.btn[disabled]{opacity:.45;cursor:default}
+.rooms{display:grid;gap:10px}
+.room{background:var(--surface);border-radius:16px;padding:14px;text-align:left;display:grid;gap:8px;width:100%}
+.room .t{font:800 18px var(--display)}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--pink);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.faces{display:flex}.faces .av{margin-left:-8px;border:2px solid var(--surface)}.faces .av:first-child{margin-left:0}
+.bgs{display:flex;gap:10px;flex-wrap:wrap}
+.bgs button{width:44px;height:44px;border-radius:12px;border:2px solid transparent}
+.bgs button.sel{border-color:var(--fg)}
+.bal{background:linear-gradient(140deg,#4a1d8f,#2a1060);border-radius:20px;padding:20px;display:grid;gap:4px;margin-bottom:14px}
+.bal .n{font:800 44px/1 var(--display);color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+.stats div{background:var(--surface);border-radius:14px;padding:10px 4px}
+.stats b{display:block;font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.led{display:grid;gap:0}
+.led div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.led b{font-variant-numeric:tabular-nums}.pos{color:var(--good)}.neg{color:var(--pink)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav button{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px}
+nav button.sel{color:var(--gold)}
+nav .plus{width:48px;height:48px;border-radius:16px;background:var(--gold);color:var(--ink);margin:-18px auto 0;display:grid;place-items:center;box-shadow:0 6px 20px #f5c04a55}
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-right,0px))}
+.ov>.in{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
+.chat{flex:1;overflow-y:auto;display:grid;align-content:start;gap:8px;padding:8px 0}
+.chat p{margin:0;overflow-wrap:anywhere}.chat b{color:var(--gold)}
+.spk{display:flex;gap:16px;flex-wrap:wrap;padding:10px 0}
+.spk div{display:grid;justify-items:center;gap:4px;font-size:12px;width:64px}
+.sheet{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end}
+.sheet>div{width:100%;max-width:520px;margin:0 auto;background:var(--surface);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.gifts button{background:var(--raised);border-radius:14px;padding:10px 2px;display:grid;justify-items:center;gap:2px;font-size:12px}
+.gifts span{font-size:28px}
+.sv{background:#000;position:fixed;inset:0;z-index:60;display:grid}
+.sv .slide{display:grid;place-items:center;padding:40px 28px;text-align:center;font:800 28px/1.2 var(--display);color:#fff;overflow-wrap:anywhere}
+.bars{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:4px}
+.bars i{flex:1;height:3px;background:#fff4;border-radius:2px;overflow:hidden}.bars i u{display:block;height:100%;width:0;background:#fff}
+.sv .hd{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;align-items:center;gap:10px;color:#fff;font-weight:700}
+.sv .hd button{margin-left:auto;font-size:26px;color:#fff;padding:4px 10px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:99px;max-width:90%}
+.empty{text-align:center;padding:32px 8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="shell" id="app"></div>
+<div id="layer"></div>
+
+<script>
+(()=>{
+const KEY='aakuji.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico={
+ home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+ live:'<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.5 4.5a10.6 10.6 0 000 15M19.5 4.5a10.6 10.6 0 010 15"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h12M16 14h2"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+ heart:'<path class="h" d="M12 20s-7.5-4.6-9.3-9.4C1.6 7.4 3.4 4.5 6.5 4.5c1.9 0 3.5 1 5.5 3.2 2-2.2 3.6-3.2 5.5-3.2 3.1 0 4.9 2.9 3.8 6.1C19.500 15.400 12 20 12 20z"/>',
+ chat:'<path d="M21 12a8 8 0 01-11.700 7L4 20l1.200-4.500A8 8 0 1121 12z"/>',
+ share:'<path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 15V3M7 8l5-5 5 5"/>',
+ gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S9 9 8 7.500 9 4 10.500 5 12 9 12 9zm0 0s3 0 4-1.500S15 4 13.500 5 12 9 12 9z"/>'
+};
+const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ico[n]}</svg>`;
+const PAL=[['#ff7a59','#c2185b'],['#7b61ff','#3a1fa8'],['#12b8a6','#0a6b8f'],['#f5a524','#d4380d'],['#e84fbf','#7a1fa2'],['#4cc9f0','#4361ee']];
+const BG=['','linear-gradient(140deg,#7b2ff7,#f107a3)','linear-gradient(140deg,#f5a524,#d4380d)','linear-gradient(140deg,#12b8a6,#0a4f8f)','linear-gradient(140deg,#2b1055,#7597de)'];
+const GIFTS=[{n:'Rose',e:'馃尮',c:10},{n:'Heart',e:'馃挏',c:25},{n:'Diamond',e:'馃拵',c:100},{n:'Crown',e:'馃憫',c:500}];
+const pal=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const av=(u,s=40)=>{const p=pal(u.id);return `<span class="av" style="--s:${s}px;--a:${p[0]};--b:${p[1]}">${esc((u.name||'?')[0].toUpperCase())}</span>`};
+const m=60e3;
+const USERS=[
+ {id:'aarav',name:'Aarav',handle:'@aarav.k'},{id:'meera',name:'Meera',handle:'@meeramusic'},
+ {id:'kabir',name:'Kabir',handle:'@kabir.shoots'},{id:'isha',name:'Isha',handle:'@isha_codes'},
+ {id:'rohan',name:'Rohan',handle:'@rohan.rides'},{id:'tara',name:'Tara',handle:'@tara.eats'}];
+const STORIES={
+ aarav:['Day 41 of waking up at 5am. Still tired, still going.','Gym playlist drop tonight'],
+ meera:['New song snippet at 9 PM','Who wants a Sunday jam?'],
+ kabir:['Golden hour at India Gate','Shot on a 6 year old phone'],
+ isha:['Shipped my first Flutter app today','Tips for beginners, thread soon'],
+ rohan:['Pune to Lonavala. 2 hours. Zero traffic.'],
+ tara:['Street food ranking: Delhi vs Mumbai','Chai or coffee? Be honest']};
+const ROOMS=[
+ {id:'r1',title:'Music Lounge',topic:'Open mic, bring your own song',host:'meera',n:84,
+  say:['Meera: that chorus was lovely','Kabir: play the second verse again','Tara: dedicating this to my sister','Aarav: requesting an old Kishore Kumar','Meera: next up, a lullaby remix']},
+ {id:'r2',title:'Late Night Talks',topic:'Anything you cannot say at dinner',host:'aarav',n:52,
+  say:['Aarav: what is one habit you quit this year?','Isha: doomscrolling, mostly','Rohan: I quit snoozing alarms, week 3','Tara: good luck, truly','Aarav: next question coming up']},
+ {id:'r3',title:'Creator Hub',topic:'Grow your first 1,000 followers',host:'isha',n:37,
+  say:['Isha: post at the same time every day','Kabir: reels beat static posts for me','Meera: reply to every comment early on','Isha: consistency over perfection']},
+ {id:'r4',title:'Cricket Chatter',topic:'Ball by ball, no spoilers',host:'rohan',n:121,
+  say:['Rohan: that was a proper yorker','Aarav: the pitch is doing a lot today','Tara: who is bowling next?','Kabir: this is getting tense']}];
+const uOf=id=>id==='me'?{id:'me',name:S.me.name,handle:S.me.handle}:USERS.find(u=>u.id===id);
+const ago=t=>{const d=Math.max(0,Date.now()-t),n=Math.floor(d/m);return n<1?'now':n<60?n+'m':n<1440?Math.floor(n/60)+'h':Math.floor(n/1440)+'d'};
+const today=()=>new Date().toISOString().slice(0,10);
+
+let S=null,tab='home',openC=new Set(),room=null,roomTimer=null,toastT=null,svT=null;
+function seed(){const n=Date.now();return{
+ me:{name:'You',handle:'@you',bio:'New on AAKUji'},
+ coins:120,stars:0,claimed:'',following:['aarav','meera'],seen:[],
+ ledger:[{t:n,txt:'Welcome bonus',d:120}],
+ posts:[
+  {id:'p1',u:'aarav',t:n-12*m,text:'A little progress every day adds up. What are you working on this week?',bg:0,likes:['meera','isha','tara'],c:[{u:'meera',x:'Finishing my EP, finally.'},{u:'isha',x:'Learning Flutter. Send help.'}]},
+  {id:'p2',u:'meera',t:n-55*m,text:'Tonight is all about old memories and new beginnings.',bg:1,likes:['aarav','kabir'],c:[{u:'kabir',x:'Save me a seat in the room'}]},
+  {id:'p3',u:'kabir',t:n-3*60*m,text:'Golden hour never misses. Which lane would you take?',bg:2,likes:['tara'],c:[]},
+  {id:'p4',u:'tara',t:n-5*60*m,text:'Unpopular opinion: the best chai is from the stall with no name board.',bg:0,likes:['aarav','rohan','isha','meera','kabir'],c:[{u:'rohan',x:'Agree, 100%'},{u:'aarav',x:'Location please'}]},
+  {id:'p5',u:'isha',t:n-9*60*m,text:'Debugging tip: explain the bug out loud to someone, or to a tea cup.',bg:3,likes:['kabir','aarav'],c:[]}]}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.posts)return v}catch{}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+S=load()||seed();
+
+function toast(t){clearTimeout(toastT);let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;toastT=setTimeout(()=>e.remove(),2200)}
+function spend(c,txt){if(S.coins<c){toast('Not enough coins. Claim your daily coins in Wallet.');return false}S.coins-=c;S.ledger.unshift({t:Date.now(),txt,d:-c});save();return true}
+
+const top=()=>`<header class="top"><div class="logo">AAKU<b>ji</b></div><div class="coins"><span class="dot"></span>${S.coins}</div></header>`;
+
+function postHTML(p){
+ const u=uOf(p.u),liked=p.likes.includes('me'),isMe=p.u==='me',fol=S.following.includes(p.u);
+ const media=p.bg?`<div class="card" style="background:${BG[p.bg]}">${esc(p.text)}</div>`:`<div class="body">${esc(p.text)}</div>`;
+ const cm=openC.has(p.id)?`<div class="cm">${p.c.map(c=>`<p><b>${esc(uOf(c.u).name)}</b>${esc(c.x)}</p>`).join('')||'<p class="mute">No comments yet.</p>'}
+  <form class="row" data-act="comment" data-id="${p.id}"><input id="c-${p.id}" placeholder="Add a comment" maxlength="200" aria-label="Comment"><button class="btn" type="submit">Send</button></form></div>`:'';
+ return `<article class="post"><div class="ph">${av(u)}<div class="who"><b>${esc(u.name)}</b><small>${esc(u.handle)} 路 ${ago(p.t)}</small></div>
+  ${isMe?'':`<button class="follow ${fol?'on':''}" data-act="follow" data-id="${p.u}">${fol?'Following':'Follow'}</button>`}</div>
+  ${media}
+  <div class="acts"><button class="${liked?'on':''}" data-act="like" data-id="${p.id}" aria-label="Like">${I('heart','heart')}${p.likes.length}</button>
+  <button data-act="cm" data-id="${p.id}" aria-label="Comments">${I('chat')}${p.c.length}</button>
+  <button data-act="share" data-id="${p.id}" aria-label="Copy post text">${I('share')}</button>
+  ${isMe?'':`<button class="sp" data-act="gift" data-id="${p.u}" aria-label="Send a gift">${I('gift')}Gift</button>`}</div>${cm}</article>`}
+
+function home(){
+ const st=USERS.filter(u=>STORIES[u.id]).map(u=>`<button class="story" data-act="story" data-id="${u.id}"><span class="ring ${S.seen.includes(u.id)?'seen':''}">${av(u,54)}</span><span>${esc(u.name)}</span></button>`).join('');
+ return top()+`<div class="stories" aria-label="Stories">${st}</div>`+[...S.posts].sort((a,b)=>b.t-a.t).map(postHTML).join('')}
+
+function live(){return top()+`<h2>Live rooms</h2><p class="mute" style="margin-top:-6px">Audio chat rooms. Join, listen and send gifts to the host.</p><div class="rooms">`+
+ ROOMS.map(r=>{const h=uOf(r.host);return `<button class="room" data-act="room" data-id="${r.id}"><span class="live">Live</span><span class="t">${esc(r.title)}</span><span class="mute">${esc(r.topic)}</span>
+ <span class="row" style="align-items:center;justify-content:space-between"><span class="faces">${[h,...USERS.filter(u=>u.id!==r.host).slice(0,2)].map(u=>av(u,28)).join('')}</span><span class="mute">${r.n} listening 路 host ${esc(h.name)}</span></span></button>`}).join('')+`</div>`}
+
+let draftBg=0;
+function create(){return top()+`<h2>Create a post</h2>
+ <form data-act="post" style="display:grid;gap:12px"><textarea id="newpost" maxlength="500" placeholder="What is on your mind?" aria-label="Post text"></textarea>
+ <div><div class="mute" style="margin-bottom:6px;font-size:13px">Style</div><div class="bgs">${BG.map((b,i)=>`<button type="button" data-act="bg" data-id="${i}" class="${i===draftBg?'sel':''}" style="background:${b||'var(--raised)'}" aria-label="Style ${i+1}"></button>`).join('')}</div></div>
+ <button class="btn" type="submit">Post</button></form>`}
+
+function wallet(){const can=S.claimed!==today();
+ return top()+`<h2>Wallet</h2><div class="bal"><span class="mute" style="color:#cdbdf5">Coin balance</span><span class="n">${S.coins}</span>
+ <span style="color:#cdbdf5">Stars earned from gifts: <b>${S.stars}</b></span></div>
+ <div class="row"><button class="btn" data-act="daily" ${can?'':'disabled'} style="flex:1">${can?'Claim 20 daily coins':'Daily coins claimed'}</button></div>
+ <p class="mute" style="font-size:13px">Coins in this app are play coins. They cannot be bought, cashed out or transferred.</p>
+ <h2 style="margin-top:18px">History</h2><div class="led">${S.ledger.slice(0,30).map(l=>`<div><span>${esc(l.txt)}<br><small class="mute">${ago(l.t)}</small></span><b class="${l.d>0?'pos':'neg'}">${l.d>0?'+':''}${l.d}</b></div>`).join('')}</div>`}
+
+let editing=false;
+function profile(){const mine=S.posts.filter(p=>p.u==='me').sort((a,b)=>b.t-a.t),me=uOf('me');
+ const fl=128+mine.reduce((a,p)=>a+p.likes.length,0);
+ return top()+`<div style="display:flex;gap:14px;align-items:center">${av(me,72)}<div style="min-width:0"><div style="font:800 22px var(--display);overflow-wrap:anywhere">${esc(me.name)}</div><div class="mute">${esc(me.handle)}</div></div></div>
+ <p style="overflow-wrap:anywhere">${esc(S.me.bio)}</p>
+ <div class="stats"><div><b>${mine.length}</b>Posts</div><div><b>${fl}</b>Followers</div><div><b>${S.following.length}</b>Following</div></div>`+
+ (editing?`<form data-act="saveprofile" style="display:grid;gap:10px;margin-bottom:16px">
+  <label class="mute">Name<input id="pn" value="${esc(S.me.name)}" maxlength="30"></label>
+  <label class="mute">Username<input id="ph" value="${esc(S.me.handle.replace('@',''))}" maxlength="24"></label>
+  <label class="mute">Bio<input id="pb" value="${esc(S.me.bio)}" maxlength="120"></label>
+  <div class="row"><button class="btn" type="submit">Save</button><button type="button" class="btn ghost" data-act="editoff">Cancel</button></div></form>`
+ :`<div class="row" style="margin-bottom:16px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn ghost" data-act="reset">Reset demo</button></div>`)+
+ `<h2>Your posts</h2>`+(mine.length?mine.map(postHTML).join(''):`<div class="empty mute">You have not posted yet. Tap the gold plus to share something.</div>`)}
+
+function render(){
+ const pages={home,live,create,wallet,profile};
+ const sy=window.scrollY;
+ $('#app').innerHTML=pages[tab]();
+ const nav=[['home','Home','home'],['live','Live','live'],['create','','plus'],['wallet','Wallet','wallet'],['profile','Profile','user']];
+ let n=$('nav');if(!n){n=document.createElement('nav');document.body.appendChild(n)}
+ n.innerHTML='<div>'+nav.map(([k,l,i])=>k==='create'?`<button data-act="tab" data-id="create" aria-label="Create post"><span class="plus">${I('plus')}</span></button>`:`<button data-act="tab" data-id="${k}" class="${tab===k?'sel':''}">${I(i)}${l}</button>`).join('')+'</div>';
+ window.scrollTo(0,sy);
+}
+
+/* stories */
+function story(id){const u=uOf(id),sl=STORIES[id];let i=0;if(!S.seen.includes(id)){S.seen.push(id);save()}
+ const cols=BG.slice(1),L=$('#layer');
+ function draw(){clearTimeout(svT);if(i>=sl.length){close();return}
+  L.innerHTML=`<div class="sv"><div class="slide" style="background:${cols[(i+id.length)%cols.length]}" data-act="snext">${esc(sl[i])}</div>
+  <div class="bars">${sl.map((_,k)=>`<i><u style="width:${k<i?100:0}%;${k===i?'transition:width 4s linear':''}"></u></i>`).join('')}</div>
+  <div class="hd">${av(u,32)}<span>${esc(u.name)}</span><button data-act="sclose" aria-label="Close">脳</button></div></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=L.querySelectorAll('.bars u')[i];if(b)b.style.width='100%'}));
+  svT=setTimeout(()=>{i++;draw()},4000)}
+ function close(){clearTimeout(svT);L.innerHTML='';render()}
+ L._sn=()=>{i++;draw()};L._sc=close;draw()}
+
+/* gifts */
+function giftSheet(toId,label){const L=document.createElement('div');L.className='sheet';L.id='sheet';
+ L.innerHTML=`<div role="dialog" aria-label="Send a gift"><b style="font:800 18px var(--display)">Send a gift to ${esc(label)}</b><div class="mute" style="font-size:13px">Balance: ${S.coins} play coins</div>
+ <div class="gifts">${GIFTS.map((g,i)=>`<button data-act="send" data-id="${i}" data-to="${toId}"><span>${g.e}</span><b>${g.n}</b><span style="font-size:12px">${g.c}</span></button>`).join('')}</div>
+ <button class="btn ghost" data-act="sheetclose" style="width:100%">Close</button></div>`;
+ document.body.appendChild(L)}
+function closeSheet(){const s=$('#sheet');if(s)s.remove()}
+
+/* rooms */
+function openRoom(id){const r=ROOMS.find(x=>x.id===id),h=uOf(r.host);let k=0;
+ room={r,chat:[`${h.name}: welcome everyone, glad you joined`]};drawRoom();
+ clearInterval(roomTimer);roomTimer=setInterval(()=>{room.chat.push(r.say[k++%r.say.length]);room.r.n+=Math.random()<.5?1:0;updChat()},2800)}
+function drawRoom(){const r=room.r,h=uOf(r.host),sp=[h,...USERS.filter(u=>u.id!==r.host).slice(0,3)];
+ $('#layer').innerHTML=`<div class="ov"><div class="in"><div class="top" style="position:static"><div><span class="live">Live</span><div style="font:800 20px var(--display)">${esc(r.title)}</div></div><button class="btn ghost" data-act="leave">Leave</button></div>
+ <div class="mute">${esc(r.topic)}</div>
+ <div class="spk">${sp.map((u,i)=>`<div>${av(u,i?48:60)}<span>${esc(u.name)}${i?'':' (host)'}</span></div>`).join('')}</div>
+ <div class="chat" id="chat" aria-live="polite"></div>
+ <form class="row" data-act="rchat" style="padding:8px 0"><input id="rin" placeholder="Say something" maxlength="140" aria-label="Chat message"><button class="btn" type="submit">Send</button><button class="btn ghost" type="button" data-act="rgift" aria-label="Send a gift">${I('gift')}</button></form></div></div>`;
+ updChat()}
+function updChat(){const c=$('#chat');if(!c)return;c.innerHTML=room.chat.slice(-40).map(l=>{const i=l.indexOf(':');return i>0&&i<16?`<p><b>${esc(l.slice(0,i))}</b>${esc(l.slice(i))}</p>`:`<p class="mute">${esc(l)}</p>`}).join('');c.scrollTop=c.scrollHeight}
+function leave(){clearInterval(roomTimer);room=null;$('#layer').innerHTML='';render()}
+
+/* simulated reactions to your posts */
+function react(pid){setTimeout(()=>{const p=S.posts.find(x=>x.id===pid);if(!p)return;
+ const u=USERS[Math.floor(Math.random()*USERS.length)];if(!p.likes.includes(u.id))p.likes.push(u.id);
+ p.c.push({u:u.id,x:['Nice one!','Love this','Well said','Keep posting','Same here'][Math.floor(Math.random()*5)]});
+ if(Math.random()<.6){S.stars+=10;S.ledger.unshift({t:Date.now(),txt:`${u.name} sent you a Rose (+10 stars)`,d:0});}
+ save();if(!room&&!$('#layer').innerHTML)render();toast(`${u.name} reacted to your post`)},4500)}
+
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;
+ const a=b.dataset.act,id=b.dataset.id;
+ const P=()=>S.posts.find(p=>p.id===id);
+ switch(a){
+  case'tab':tab=id;editing=false;render();window.scrollTo(0,0);break;
+  case'like':{const p=P(),i=p.likes.indexOf('me');i<0?p.likes.push('me'):p.likes.splice(i,1);save();render();break}
+  case'cm':openC.has(id)?openC.delete(id):openC.add(id);render();break;
+  case'share':{const p=P(),t=`${uOf(p.u).name} on AAKUji: ${p.text}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Post text copied'),()=>toast('Could not copy'));break}
+  case'follow':{const i=S.following.indexOf(id);i<0?S.following.push(id):S.following.splice(i,1);save();render();break}
+  case'gift':giftSheet(id,uOf(id).name);break;
+  case'send':{const g=GIFTS[+id],to=b.dataset.to;if(spend(g.c,`${g.n} to ${uOf(to).name}`)){closeSheet();toast(`${g.n} sent to ${uOf(to).name}`);if(room){room.chat.push(`You sent a ${g.n} to ${uOf(to).name}`);updChat()}else render();$('.coins')&&($('.coins').lastChild.textContent=S.coins)}break}
+  case'sheetclose':closeSheet();break;
+  case'story':story(id);break;
+  case'snext':$('#layer')._sn();break;
+  case'sclose':$('#layer')._sc();break;
+  case'room':openRoom(id);break;
+  case'leave':leave();break;
+  case'rgift':giftSheet(room.r.host,uOf(room.r.host).name);break;
+  case'bg':draftBg=+id;{const v=$('#newpost').value;render();$('#newpost').value=v}break;
+  case'daily':if(S.claimed!==today()){S.claimed=today();S.coins+=20;S.ledger.unshift({t:Date.now(),txt:'Daily coins',d:20});save();render();toast('20 coins added')}break;
+  case'edit':editing=true;render();break;
+  case'editoff':editing=false;render();break;
+  case'reset':S=seed();openC.clear();save();render();toast('Demo data reset');break;
+ }});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-act]');if(!f)return;e.preventDefault();
+ const a=f.dataset.act;
+ if(a==='post'){const t=$('#newpost').value.trim();if(!t){toast('Write something first');return}
+  const p={id:'p'+Date.now(),u:'me',t:Date.now(),text:t,bg:draftBg,likes:[],c:[]};S.posts.push(p);save();draftBg=0;tab='home';render();window.scrollTo(0,0);toast('Posted');react(p.id)}
+ else if(a==='comment'){const i=$('#c-'+f.dataset.id),t=i.value.trim();if(!t)return;S.posts.find(p=>p.id===f.dataset.id).c.push({u:'me',x:t});save();render()}
+ else if(a==='rchat'){const i=$('#rin'),t=i.value.trim();if(!t)return;room.chat.push('You: '+t);i.value='';updChat()}
+ else if(a==='saveprofile'){const n=$('#pn').value.trim()||'You',h=($('#ph').value.trim().replace(/[^\w.]/g,'')||'you');S.me={name:n,handle:'@'+h,bio:$('#pb').value.trim()};editing=false;save();render();toast('Profile saved')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();if(room)leave()}});
+window.aakujiBack=()=>{
+ if(document.querySelector('.sv')){$('#layer')._sc();return true}
+ if(document.querySelector('#sheet')){closeSheet();return true}
+ if(room){leave();return true}
+ if(tab!=='home'){tab='home';editing=false;render();window.scrollTo(0,0);return true}
+ return false};
+render();
+})();
+</script>
+</body></html>
